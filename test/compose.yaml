@@ -40,7 +40,7 @@ x-common: &common
 # test/README.md "The admin contract".
 
 # A <-> B routing without public DNS: this now runs a real DNS sidecar
-# (CoreDNS, pinned coredns/coredns:1.11.3) that both servers use as their
+# (CoreDNS, pinned coredns/coredns:1.15.0) that both servers use as their
 # resolver (the `dns:` field) and that is authoritative for
 # a.example/b.example - A and MX records static (test/dns/db.example), DKIM
 # TXT records populated at suite start once the servers are healthy (the
@@ -74,7 +74,7 @@ x-common: &common
 # running two servers without standing up DNS infrastructure of their own.
 services:
   dns:
-    image: coredns/coredns:1.11.3
+    image: coredns/coredns:1.15.0
     command: ["-conf", "/Corefile"]
     volumes:
       - ./dns/Corefile:/Corefile:ro

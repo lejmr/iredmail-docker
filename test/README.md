@@ -82,7 +82,7 @@ DNS sidecar (below) parses.
 Row 6 needs both A -> B delivery *and* B's `Authentication-Results:
 dkim=pass` to happen for real - not via a shortcut that only works inside
 this test harness. `test/compose.yaml` runs a third service, `dns`
-(`coredns/coredns:1.11.3`, pinned), that both `mail-a` and `mail-b` use as
+(`coredns/coredns:1.15.0`, pinned), that both `mail-a` and `mail-b` use as
 their resolver (compose's `dns:` field) and that is authoritative for
 `a.example`/`b.example`:
 

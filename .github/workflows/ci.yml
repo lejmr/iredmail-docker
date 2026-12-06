@@ -24,7 +24,7 @@ jobs:
     name: static checks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: shell syntax
         run: |
           set -e
@@ -37,7 +37,7 @@ jobs:
           # files only - image/scripts/sieve is a directory
           find image/scripts image/build bin -maxdepth 1 -type f ! -name '*.py' -print0 | xargs -0 shellcheck -S warning
       - name: hadolint
-        uses: hadolint/hadolint-action@54c9adbab1582c2ef04b2016b760714a4bfde3cf # v3.1.0
+        uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
         with:
           dockerfile: image/Dockerfile
           failure-threshold: error
@@ -52,8 +52,8 @@ jobs:
     outputs:
       digest: ${{ steps.build.outputs.digest }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       # the layer cache would otherwise keep the apt upgrade layer forever
       # (row 15); a new day re-runs it and everything after it
       - name: apt refresh key
@@ -61,7 +61,7 @@ jobs:
         run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
       - name: build
         id: build
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: image
           tags: iredmail-phase-a:dev
@@ -80,7 +80,7 @@ jobs:
         # vuln+Java DB from scratch.
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/ \
-            aquasec/trivy:0.58.2 image --scanners vuln --ignore-unfixed --severity HIGH,CRITICAL \
+            aquasec/trivy:0.77.0 image --scanners vuln --ignore-unfixed --severity HIGH,CRITICAL \
             --exit-code 0 --timeout 15m --format table iredmail-phase-a:dev | tee -a "$GITHUB_STEP_SUMMARY"
       - name: acceptance suite from a fresh compose up
         # row 16's port scan (nmap) and row 15's CVE scan (trivy) both run
@@ -96,7 +96,7 @@ jobs:
           python3 bin/required-rows.py test-results/junit.xml | tee -a "$GITHUB_STEP_SUMMARY"
       - name: test report
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: acceptance-junit
           path: test-results/junit.xml
