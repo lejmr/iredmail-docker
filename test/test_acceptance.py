@@ -801,7 +801,7 @@ def test_row15_no_fixable_high_critical_cves():
     r = subprocess.run([
         "docker", "run", "--rm", "-v", "/var/run/docker.sock:/var/run/docker.sock",
         "-v", "trivy-cache:/root/.cache/",
-        "aquasec/trivy:0.58.2", "image", "--scanners", "vuln",
+        "aquasec/trivy:0.77.0", "image", "--scanners", "vuln",
         "--ignore-unfixed", "--severity", "HIGH,CRITICAL",
         "--exit-code", "1", "--timeout", "15m", "--quiet", image,
     ], capture_output=True, timeout=930)
