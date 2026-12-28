@@ -171,7 +171,21 @@ cmd_backup() {
     tar -chf - -C / var/vmail var/lib/dkim data/certs -C "$tmp" sql 2>/dev/null
 }
 
+# require_first_start_done: restore and import-legacy replace or add rows in
+# the same tables first-start.sh is still filling. MariaDB already answers
+# during the first start, so without this check a restore run too early
+# swapped the `domain` table between "add domain" and "add postmaster":
+# first-start.sh died with "domain ... does not exist" and the container
+# exited (row 14, failing at random), or the initial domain ended up next to
+# the restored ones. first-start.sh writes the marker as its last step.
+require_first_start_done() {
+    [ -f "${SECRETS_DIR}/.initialized" ] && return 0
+    echo "FATAL: the first start has not finished yet - try again when the container is healthy" >&2
+    exit 1
+}
+
 cmd_restore() {
+    require_first_start_done
     # See cmd_backup above for why `tmp` is not `local` here either.
     tmp="$(mktemp -d)"
     trap 'rm -rf "$tmp"' EXIT
@@ -242,6 +256,7 @@ cmd_import_legacy() {
     done
     [ -z "$dump" ] || [ -z "$vmailtar" ] && {
         echo "usage: admin import-legacy <dump.sql> <vmail.tar> [--force]" >&2; exit 2; }
+    require_first_start_done
     [ -f "$dump" ] || { echo "no such file: $dump" >&2; exit 2; }
     [ -f "$vmailtar" ] || { echo "no such file: $vmailtar" >&2; exit 2; }
 
