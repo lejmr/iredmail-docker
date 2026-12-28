@@ -3,6 +3,15 @@
 Written for people running the image. The technical detail is in the pull
 requests linked from each release on GitHub.
 
+## [Unreleased]
+
+### Fixed
+
+- `admin restore` and `admin import-legacy` refuse to run until the first
+  start of a new container has finished. Run too early, a restore could stop
+  the new container for good, or leave its initial domain next to the
+  restored ones. Wait for `healthy`, or just run the command again.
+
 ## [1.8.11]
 
 iRedMail 1.8.11. Existing data is used as is: nothing to migrate.

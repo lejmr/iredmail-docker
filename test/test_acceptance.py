@@ -694,12 +694,12 @@ def test_row14_backup_restore(server_a, fresh_user):
                      "up", "-d", "mail-c"], check=True, timeout=300)
     try:
         _wait_port("127.0.0.1", 32993, 240)
-        # 993 (dovecot) accepting TCP does not mean first-start.sh's own
-        # MariaDB (a separate supervisord program) has finished coming back
-        # up yet - retry `admin restore` itself rather than add a second,
-        # MariaDB-specific readiness probe.
+        # The port accepts TCP as soon as docker publishes it, long before the
+        # first start is over. `admin restore` refuses until then, so retry it
+        # rather than add a readiness probe: this row is also the proof that
+        # a restore run too early does no harm.
         r = None
-        deadline = time.monotonic() + 60
+        deadline = time.monotonic() + 180
         while time.monotonic() < deadline:
             r = subprocess.run(["docker", "compose", *COMPOSE_ARGS, "exec", "-T",
                                  "mail-c", "admin", "restore"],
@@ -709,6 +709,14 @@ def test_row14_backup_restore(server_a, fresh_user):
             time.sleep(3)
         assert r.returncode == 0, (f"admin restore failed: {r.stderr.decode(errors='replace')}"
                                    f"{_container_post_mortem('mail-c')}")
+
+        # A restore replaces what the target had: a c.example left next to the
+        # restored domains means it ran while the first start was still
+        # creating them.
+        domains = subprocess.run(["docker", "compose", *COMPOSE_ARGS, "exec", "-T",
+                                  "mail-c", "admin", "domain", "list"],
+                                 check=True, capture_output=True, timeout=60).stdout.decode().split()
+        assert "a.example" in domains and "c.example" not in domains, domains
 
         # Same TCP-before-TLS-ready race documented elsewhere in this file
         # for dovecot right after a restart (row 4/13/19) - `admin restore`
