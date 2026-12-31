@@ -3,7 +3,16 @@
 Written for people running the image. The technical detail is in the pull
 requests linked from each release on GitHub.
 
-## [Unreleased]
+## [1.8.12]
+
+iRedMail 1.8.12. Existing data is used as is: nothing to migrate.
+
+### Security
+
+- iRedAPD 6.8 (the policy service that checks every message) fixes a
+  critical SQL injection vulnerability.
+- iRedAdmin 2.9 fixes two ways around its login IP allowlist, for those
+  who configured one.
 
 ### Fixed
 
@@ -11,6 +20,13 @@ requests linked from each release on GitHub.
   start of a new container has finished. Run too early, a restore could stop
   the new container for good, or leave its initial domain next to the
   restored ones. Wait for `healthy`, or just run the command again.
+- Greylisting no longer delays mail from a server that the sender's SPF
+  record allows through certain IPv4 ranges.
+
+### Changed
+
+- `:1.8.11` stays published but is no longer refreshed; switch to
+  `:1.8.12` (or `latest`).
 
 ## [1.8.11]
 

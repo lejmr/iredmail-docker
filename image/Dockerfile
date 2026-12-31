@@ -1,17 +1,17 @@
 # syntax=docker/dockerfile:1
 #
-# Phase A image: iRedMail 1.8.10 (open source edition) unattended-installed
+# Phase A image: iRedMail 1.8.12 (open source edition) unattended-installed
 # on debian:13-slim, driven entirely at `docker build` time. See
 # DEVELOPMENT.md for the overrides mechanism, the `admin` CLI contract, and
 # how this differs from the legacy CentOS/Rocky Dockerfiles this was
 # modelled on (mysql/Dockerfile, "Update to 1.6.1/Dockerfile").
 FROM debian:13-slim
 
-ARG IREDMAIL_VERSION=1.8.11
+ARG IREDMAIL_VERSION=1.8.12
 # sha256 of the archive/refs/tags/${IREDMAIL_VERSION}.tar.gz below - a git
 # tag is mutable (force-push/retag), unlike a checksum; bump both together
 # on a version bump (`curl -fsSL <url> | sha256sum`).
-ARG IREDMAIL_SHA256=2e98a8597205c9cbf7c7176f23acb871990b20373d832f7dbd7b5cbb1d6b11db
+ARG IREDMAIL_SHA256=44d41fb2a8f7d8fb05aef1fcb22d16b5938797f87c28beb4832ac1884bcad3db
 ARG TARGETARCH
 
 ENV DEBIAN_FRONTEND=noninteractive \
